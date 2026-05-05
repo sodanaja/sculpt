@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SCULPT">
+<meta name="theme-color" content="#000000">
+<title>SCULPT 💪</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Sarabun:wght@400;600;700&display=swap');
+
+:root {
+  --bg: #080808;
+  --bg2: #111;
+  --bg3: #181818;
+  --border: #252525;
+  --text: #f0f0f0;
+  --muted: #666;
+  --accent: #AAFF45;
+  --gold: #FFD700;
+  --red: #FF3D3D;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Sarabun', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: calc(70px + var(--safe-bot));
+}
+
+/* NAV BAR */
+.navbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(60px + var(--safe-bot));
+  padding-bottom: var(--safe-bot);
+  background: rgba(10,10,10,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: 'Sarabun', sans-serif;
+  font-size: 10px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-icon { font-size: 22px; }
+
+/* PAGES */
+.page { display: none; padding: calc(var(--safe-top) + 16px) 16px 16px; }
+.page.active { display: block; }
+
+/* ===== HOME / RANK PAGE ===== */
+.rank-card {
+  background: linear-gradient(135deg, #0e1a00, #1a2e00);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.rank-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(170,255,69,0.15), transparent 70%);
+  border-radius: 50%;
+}
+.rank-label { font-size: 11px; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+.rank-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+.rank-icon { font-size: 48px; position: absolute; right: 24px; top: 20px; }
+
+.exp-bar-wrap { margin-top: 16px; }
+.exp-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.exp-bar-bg {
+  height: 10px;
+  background: #1a1a1a;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.exp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #60ff00);
+  border-radius: 99px;
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 10px rgba(170,255,69,0.5);
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-val {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.streak-card {
+  background: linear-gradient(135deg, #1a0e00, #2e1a00);
+  border: 1px solid #FF7043;
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.streak-fire { font-size: 40px; }
+.streak-val {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #FF7043;
+  line-height: 1;
+}
+.streak-lbl { font-size: 13px; color: #aaa; }
+
+/* rank milestones */
+.milestone-list { display: flex; flex-direction: column; gap: 8px; }
+.milestone {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.milestone.done { border-color: var(--accent); background: #0e1a00; }
+.milestone.current { border-color: var(--gold); background: #1a1500; }
+.m-icon { font-size: 24px; min-width: 32px; text-align: center; }
+.m-name { font-weight: 700; font-size: 15px; flex: 1; }
+.m-exp { font-size: 12px; color: var(--muted); }
+.m-badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
+.m-badge.done { background: var(--accent); color: #000; }
+.m-badge.current { background: var(--gold); color: #000; }
+
+/* ===== WORKOUT PAGE ===== */
+.phase-scroll {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 4px; margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.phase-scroll::-webkit-scrollbar { display: none; }
+.phase-chip {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Sarabun', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.phase-chip.active { color: #000; border-color: transparent; }
+
+.phase-info-card {
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--bg2);
+}
+.pi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+.pi-theme { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; }
+.pi-badge {
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 6px 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+.pi-badge-val { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; }
+.pi-badge-lbl { font-size: 10px; color: var(--muted); }
+.pi-desc { font-size: 13px; color: #bbb; line-height: 1.5; }
+
+.day-scroll {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 4px; margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.day-scroll::-webkit-scrollbar { display: none; }
+.day-chip {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Sarabun', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.day-chip.active { background: var(--bg3); }
+
+.focus-tag {
+  display: inline-block;
+  font-size: 13px; font-weight: 700;
+  padding: 7px 16px; border-radius: 99px;
+  margin-bottom: 12px;
+}
+
+.ex-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.ex-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg2);
+  border-radius: 14px;
+  padding: 14px;
+  border-left: 4px solid var(--border);
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.ex-card.done {
+  opacity: 0.6;
+  border-left-color: var(--accent) !important;
+}
+.ex-card.done::after {
+  content: '✓';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 900;
+}
+.ex-card.accent { border-left-color: var(--accent); }
+.ex-num {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px; font-weight: 700;
+  min-width: 28px;
+}
+.ex-body { flex: 1; }
+.ex-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
+.ex-note { font-size: 12px; color: #888; margin-top: 4px; }
+.ex-stats {
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  min-width: 52px;
+}
+.ex-sets-v { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; }
+.ex-lbl { font-size: 10px; color: var(--muted); }
+.ex-reps-v { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: #fff; margin-top: 3px; }
+
+.done-session-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  border: none;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+}
+
+/* EXP POPUP */
+.exp-popup {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: linear-gradient(135deg, #0e1a00, #162800);
+  border: 2px solid var(--accent);
+  border-radius: 24px;
+  padding: 32px 40px;
+  text-align: center;
+  z-index: 200;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 60px rgba(170,255,69,0.3);
+}
+.exp-popup.show { transform: translate(-50%, -50%) scale(1); }
+.exp-popup-icon { font-size: 64px; margin-bottom: 8px; }
+.exp-popup-title { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; color: var(--accent); }
+.exp-popup-sub { font-size: 15px; color: #bbb; margin-top: 4px; }
+.exp-popup-amount { font-family: 'Rajdhani', sans-serif; font-size: 48px; font-weight: 700; color: var(--gold); margin: 12px 0; }
+.exp-popup-close {
+  margin-top: 16px;
+  padding: 12px 32px;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 99px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 199;
+  display: none;
+  backdrop-filter: blur(4px);
+}
+.overlay.show { display: block; }
+
+/* rank up */
+.rankup-popup {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: linear-gradient(135deg, #1a1500, #2e2500);
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  padding: 32px 40px;
+  text-align: center;
+  z-index: 210;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 80px rgba(255,215,0,0.4);
+}
+.rankup-popup.show { transform: translate(-50%, -50%) scale(1); }
+
+/* TIPS PAGE */
+.tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tip-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.tip-icon { font-size: 28px; margin-bottom: 8px; }
+.tip-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.tip-body { font-size: 12px; color: #aaa; line-height: 1.6; }
+
+.section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+/* install banner */
+.install-banner {
+  background: linear-gradient(135deg, #0e1a00, #162800);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-icon { font-size: 28px; }
+.install-text { flex: 1; font-size: 13px; color: #bbb; line-height: 1.5; }
+.install-text strong { color: var(--accent); }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.float { animation: float 3s ease-in-out infinite; }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(170,255,69,0.3); }
+  50% { box-shadow: 0 0 25px rgba(170,255,69,0.7); }
+}
+</style>
+</head>
+<body>
+
+<!-- PAGES -->
+<div id="page-home" class="page active">
+  <div style="margin-bottom:20px">
+    <div style="font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:4px">SCULPT 31 DEC</div>
+    <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700">สถานะนักรบ 🗡️</div>
+  </div>
+
+  <!-- Rank Card -->
+  <div class="rank-card" id="rankCard">
+    <div class="rank-label">CURRENT RANK</div>
+    <div class="rank-name" id="rankName">NOVICE</div>
+    <div style="font-size:13px;color:#aaa;margin-top:4px" id="rankSub">เริ่มต้นการเดินทาง</div>
+    <div class="rank-icon float" id="rankIcon">🥉</div>
+    <div class="exp-bar-wrap">
+      <div class="exp-bar-label">
+        <span id="expCurrent">0 EXP</span>
+        <span id="expNext">→ 500 EXP</span>
+      </div>
+      <div class="exp-bar-bg">
+        <div class="exp-bar-fill" id="expBar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-val" id="statSessions">0</div>
+      <div class="stat-lbl">Sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statExp">0</div>
+      <div class="stat-lbl">Total EXP</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statWeek">0</div>
+      <div class="stat-lbl">สัปดาห์นี้</div>
+    </div>
+  </div>
+
+  <!-- Streak -->
+  <div class="streak-card">
+    <div class="streak-fire">🔥</div>
+    <div>
+      <div class="streak-val" id="streakVal">0</div>
+      <div class="streak-lbl">วันติดต่อกัน (Streak)</div>
+    </div>
+    <div style="margin-left:auto;text-align:right">
+      <div style="font-size:11px;color:var(--muted)">สถิติสูงสุด</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#FF7043" id="bestStreak">0</div>
+    </div>
+  </div>
+
+  <!-- Rank Milestones -->
+  <div class="section-title" style="margin-top:8px">⚔️ RANK MILESTONES</div>
+  <div class="milestone-list" id="milestoneList"></div>
+</div>
+
+<div id="page-workout" class="page">
+  <div style="margin-bottom:16px">
+    <div style="font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:4px">WORKOUT</div>
+    <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700">โปรแกรมออกกำลังกาย 💪</div>
+  </div>
+  <div class="phase-scroll" id="phaseTabs"></div>
+  <div class="phase-info-card" id="phaseInfo"></div>
+  <div class="day-scroll" id="dayTabs"></div>
+  <div id="focusTag"></div>
+  <div class="ex-list" id="exList"></div>
+  <button class="done-session-btn" id="doneBtn" onclick="completeSession()">
+    ✅ จบ SESSION (+EXP)
+  </button>
+</div>
+
+<div id="page-tips" class="page">
+  <div style="margin-bottom:16px">
+    <div style="font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:4px">TIPS</div>
+    <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700">คู่มือนักรบ 📖</div>
+  </div>
+
+  <div class="install-banner">
+    <div class="install-icon">📲</div>
+    <div class="install-text">
+      <strong>ติดตั้งบน iPhone:</strong> กด Share → "Add to Home Screen" → แอพจะอยู่หน้าจอเหมือน App จริง!
+    </div>
+  </div>
+
+  <div class="section-title">⚡ TIPS สำคัญ</div>
+  <div class="tips-grid">
+    <div class="tip-card"><div class="tip-icon">🥩</div><div class="tip-title">โปรตีน</div><div class="tip-body">90–120g/วัน ไข่ ปลา อกไก่ เต้าหู้</div></div>
+    <div class="tip-card"><div class="tip-icon">⚖️</div><div class="tip-title">น้ำหนักเป้า</div><div class="tip-body">56–62 kg สำหรับส่วนสูง 168 cm</div></div>
+    <div class="tip-card"><div class="tip-icon">💧</div><div class="tip-title">น้ำ</div><div class="tip-body">2–3 ลิตร/วัน ช่วยฟื้นฟูกล้ามเนื้อ</div></div>
+    <div class="tip-card"><div class="tip-icon">😴</div><div class="tip-title">นอน</div><div class="tip-body">7–9 ชั่วโมง กล้ามโตตอนนอนหลับ</div></div>
+    <div class="tip-card"><div class="tip-icon">📈</div><div class="tip-title">Progressive</div><div class="tip-body">เพิ่มน้ำหนักหรือ rep ทุก 1–2 สัปดาห์</div></div>
+    <div class="tip-card"><div class="tip-icon">🔥</div><div class="tip-title">Cardio</div><div class="tip-body">HIIT 20 นาที 2×/สัปดาห์</div></div>
+  </div>
+
+  <div class="section-title" style="margin-top:20px">🎮 EXP SYSTEM</div>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;font-size:13px;color:#bbb;line-height:1.8">
+    🏋️ จบ Session → <span style="color:var(--accent);font-weight:700">+100 EXP</span><br>
+    🔥 Streak 3 วัน → <span style="color:var(--gold);font-weight:700">Bonus +50 EXP</span><br>
+    🔥 Streak 7 วัน → <span style="color:var(--gold);font-weight:700">Bonus +150 EXP</span><br>
+    ⚡ ติ๊ก exercise ครบ → <span style="color:#aaa">EXP เต็มเซ็ต</span><br>
+    📅 ออกกำลังกายทุกวัน → <span style="color:#FF7043;font-weight:700">Streak ไม่ขาด!</span>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="navbar">
+  <button class="nav-btn active" onclick="showPage('home',this)" id="nav-home">
+    <span class="nav-icon">🏠</span><span>หน้าแรก</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('workout',this)" id="nav-workout">
+    <span class="nav-icon">💪</span><span>Workout</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('tips',this)" id="nav-tips">
+    <span class="nav-icon">📖</span><span>Tips</span>
+  </button>
+</div>
+
+<!-- EXP Popup -->
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+<div class="exp-popup" id="expPopup">
+  <div class="exp-popup-icon">⚡</div>
+  <div class="exp-popup-title">SESSION COMPLETE!</div>
+  <div class="exp-popup-sub" id="popupSub">ยอดเยี่ยมมาก!</div>
+  <div class="exp-popup-amount" id="popupExp">+100 EXP</div>
+  <button class="exp-popup-close" onclick="closePopup()">รับ EXP!</button>
+</div>
+
+<div class="overlay" id="overlay2"></div>
+<div class="rankup-popup" id="rankupPopup">
+  <div style="font-size:64px;margin-bottom:8px" id="rankupIcon">🥈</div>
+  <div style="font-size:13px;letter-spacing:3px;color:var(--gold);margin-bottom:4px">RANK UP!</div>
+  <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;color:var(--gold)" id="rankupName">FIGHTER</div>
+  <div style="font-size:14px;color:#bbb;margin-top:4px;margin-bottom:20px" id="rankupSub">สู้ต่อไป!</div>
+  <button style="padding:12px 32px;background:var(--gold);color:#000;border:none;border-radius:99px;font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;cursor:pointer;letter-spacing:1px" onclick="closeRankup()">
+    ยืนยัน!
+  </button>
+</div>
+
+<script>
+// ===== DATA =====
+const RANKS = [
+  { name:"NOVICE",    icon:"🥉", sub:"เริ่มต้นการเดินทาง",  expRequired:0,    color:"#888" },
+  { name:"FIGHTER",   icon:"🥊", sub:"นักสู้ที่กำลังเติบโต", expRequired:500,  color:"#FF7043" },
+  { name:"WARRIOR",   icon:"⚔️", sub:"นักรบแห่งเหล็ก",       expRequired:1500, color:"#FFD700" },
+  { name:"CHAMPION",  icon:"🏆", sub:"แชมเปี้ยนแห่งยิม",    expRequired:3500, color:"#00BFFF" },
+  { name:"LEGEND",    icon:"👑", sub:"ตำนานผู้ไม่มีวันหยุด", expRequired:7000, color:"#AAFF45" },
+  { name:"GOD BODY",  icon:"⚡", sub:"ร่างกายระดับเทพ",      expRequired:12000,color:"#FF3D3D" },
+];
+
+const PHASES = [
+  {
+    label:"Phase 1", weeks:"สัปดาห์ 1–4", theme:"Foundation", color:"#AAFF45",
+    days:4, rest:"60 วิ", desc:"เน้นฟอร์มและเชื่อมต่อกล้ามเนื้อ",
+    schedule:[
+      { day:"จันทร์", focus:"อก + ไหล่ (Push)", exercises:[
+        {name:"DB Chest Press (พื้น)",sets:"3",reps:"12",note:"หลังติดพื้น"},
+        {name:"DB Lateral Raise",sets:"3",reps:"15",note:"แขนเกือบตรง"},
+        {name:"DB Front Raise",sets:"3",reps:"12",note:""},
+        {name:"DB Overhead Press",sets:"3",reps:"10",note:"แกน core แน่น"},
+        {name:"DB Fly (พื้น)",sets:"3",reps:"12",note:"ข้อศอกงอเล็กน้อย"},
+      ]},
+      { day:"อังคาร", focus:"ขา + สะโพก", exercises:[
+        {name:"DB Goblet Squat",sets:"3",reps:"15",note:"เข่าไม่เกินปลายเท้า"},
+        {name:"DB Romanian Deadlift",sets:"3",reps:"12",note:"หลังตรง"},
+        {name:"DB Reverse Lunge",sets:"3",reps:"10/ข้าง",note:""},
+        {name:"DB Sumo Squat",sets:"3",reps:"15",note:"เท้าเปิดกว้าง"},
+        {name:"Glute Bridge + DB",sets:"3",reps:"15",note:"บีบก้นด้านบน"},
+      ]},
+      { day:"พฤหัส", focus:"หลัง + แขน (Pull)", exercises:[
+        {name:"DB Bent-over Row",sets:"3",reps:"12",note:"ดึงข้อศอกชิดตัว"},
+        {name:"DB Single-arm Row",sets:"3",reps:"12/ข้าง",note:""},
+        {name:"DB Bicep Curl",sets:"3",reps:"12",note:""},
+        {name:"DB Hammer Curl",sets:"3",reps:"12",note:""},
+        {name:"DB Reverse Fly",sets:"3",reps:"15",note:"หลังส่วนบน"},
+      ]},
+      { day:"ศุกร์", focus:"แขน + Core", exercises:[
+        {name:"DB Tricep Overhead",sets:"3",reps:"12",note:""},
+        {name:"DB Tricep Kickback",sets:"3",reps:"15",note:""},
+        {name:"DB Concentration Curl",sets:"3",reps:"12/ข้าง",note:""},
+        {name:"Plank ถือ DB",sets:"3",reps:"30 วิ",note:""},
+        {name:"DB Russian Twist",sets:"3",reps:"20",note:"บิดเต็ม"},
+      ]},
+    ]
+  },
+  {
+    label:"Phase 2", weeks:"สัปดาห์ 5–9", theme:"Hypertrophy", color:"#FFD700",
+    days:5, rest:"45–60 วิ", desc:"เพิ่มเซ็ตและน้ำหนัก เริ่มปั๊มชัดขึ้น",
+    schedule:[
+      { day:"จันทร์", focus:"อก + ไหล่หน้า", exercises:[
+        {name:"DB Chest Press",sets:"4",reps:"10",note:"+น้ำหนักจาก Phase 1"},
+        {name:"DB Fly",sets:"3",reps:"12",note:""},
+        {name:"DB Shoulder Press",sets:"4",reps:"10",note:""},
+        {name:"DB Lateral Raise",sets:"4",reps:"15",note:""},
+        {name:"DB Arnold Press",sets:"3",reps:"10",note:"หมุนข้อมือ"},
+      ]},
+      { day:"อังคาร", focus:"ขาหน้า", exercises:[
+        {name:"DB Goblet Squat",sets:"4",reps:"12",note:""},
+        {name:"DB Bulgarian Split Squat",sets:"3",reps:"10/ข้าง",note:"ขาหลังพิงเก้าอี้"},
+        {name:"DB Walking Lunge",sets:"3",reps:"12/ข้าง",note:""},
+        {name:"DB Step-up",sets:"3",reps:"12/ข้าง",note:"ใช้เก้าอี้"},
+        {name:"Wall Sit + DB",sets:"3",reps:"40 วิ",note:""},
+      ]},
+      { day:"พุธ", focus:"หลังกว้าง + Bicep", exercises:[
+        {name:"DB Bent-over Row",sets:"4",reps:"10",note:""},
+        {name:"DB Single-arm Row",sets:"4",reps:"10/ข้าง",note:""},
+        {name:"DB Renegade Row",sets:"3",reps:"8/ข้าง",note:"แกนแน่น"},
+        {name:"DB Bicep Curl",sets:"4",reps:"10",note:""},
+        {name:"DB Hammer Curl",sets:"3",reps:"12",note:""},
+      ]},
+      { day:"พฤหัส", focus:"ขาหลัง + สะโพก", exercises:[
+        {name:"DB Romanian Deadlift",sets:"4",reps:"10",note:""},
+        {name:"DB Sumo Deadlift",sets:"3",reps:"12",note:""},
+        {name:"DB Glute Bridge",sets:"4",reps:"15",note:""},
+        {name:"DB Reverse Lunge",sets:"3",reps:"10/ข้าง",note:""},
+        {name:"DB Calf Raise",sets:"4",reps:"20",note:""},
+      ]},
+      { day:"เสาร์", focus:"ไหล่ + Tricep + Core", exercises:[
+        {name:"DB Lateral Raise",sets:"4",reps:"15",note:""},
+        {name:"DB Reverse Fly",sets:"4",reps:"15",note:""},
+        {name:"DB Tricep Overhead",sets:"4",reps:"12",note:""},
+        {name:"DB Tricep Kickback",sets:"3",reps:"15",note:""},
+        {name:"DB Russian Twist + Plank",sets:"3",reps:"20+30วิ",note:""},
+      ]},
+    ]
+  },
+  {
+    label:"Phase 3", weeks:"สัปดาห์ 10–17", theme:"Intensification", color:"#FF7043",
+    days:5, rest:"30–45 วิ", desc:"Superset + Drop set เผาผลาญพุ่ง",
+    schedule:[
+      { day:"จันทร์", focus:"อก + ไหล่ (Superset)", exercises:[
+        {name:"DB Press + Fly (superset)",sets:"4",reps:"10+12",note:"ไม่พักระหว่าง"},
+        {name:"DB Shoulder Press + Lateral",sets:"4",reps:"10+15",note:"superset"},
+        {name:"DB Arnold Press",sets:"3",reps:"10",note:""},
+        {name:"DB Upright Row",sets:"3",reps:"12",note:""},
+      ]},
+      { day:"อังคาร", focus:"ขา (Heavy + Drop)", exercises:[
+        {name:"DB Goblet Squat (Drop set)",sets:"3",reps:"8→12→15",note:"ลดน้ำหนักต่อเนื่อง"},
+        {name:"DB Bulgarian Split Squat",sets:"4",reps:"10/ข้าง",note:""},
+        {name:"DB RDL + Glute Bridge",sets:"4",reps:"10+15",note:"superset"},
+        {name:"DB Walking Lunge",sets:"3",reps:"15/ข้าง",note:""},
+      ]},
+      { day:"พุธ", focus:"หลัง + Bicep (Superset)", exercises:[
+        {name:"DB Row + DB Curl",sets:"4",reps:"10+10",note:"superset"},
+        {name:"DB Renegade Row",sets:"4",reps:"8/ข้าง",note:""},
+        {name:"DB Reverse Fly + Lateral",sets:"3",reps:"15+15",note:"superset"},
+        {name:"DB Hammer Curl (Drop)",sets:"3",reps:"8→12→15",note:""},
+      ]},
+      { day:"พฤหัส", focus:"ขา + Core", exercises:[
+        {name:"DB Sumo Squat",sets:"4",reps:"12",note:""},
+        {name:"DB Step-up",sets:"4",reps:"12/ข้าง",note:""},
+        {name:"DB Calf Raise",sets:"4",reps:"25",note:""},
+        {name:"DB Plank Row + Russian Twist",sets:"3",reps:"8/ข้าง+20",note:""},
+      ]},
+      { day:"เสาร์", focus:"Full Body Finisher", exercises:[
+        {name:"DB Thruster (Squat+Press)",sets:"4",reps:"12",note:"Full body"},
+        {name:"DB Romanian Deadlift",sets:"3",reps:"10",note:""},
+        {name:"DB Lateral + Bicep Curl",sets:"3",reps:"15+12",note:"superset"},
+        {name:"DB Tricep + Core circuit",sets:"3",reps:"12+30วิ",note:""},
+      ]},
+    ]
+  },
+  {
+    label:"Phase 4", weeks:"สัปดาห์ 18–37", theme:"Peak", color:"#FF3D3D",
+    days:6, rest:"30 วิ", desc:"6 วัน/สัปดาห์ หนักสุด definition ชัด",
+    schedule:[
+      { day:"จ–อ–พฤ", focus:"Push / Pull / Legs (สลับ)", exercises:[
+        {name:"เพิ่มน้ำหนักทุก 2 สัปดาห์",sets:"4–5",reps:"8–10",note:"Progressive overload"},
+        {name:"Superset ทุก exercise",sets:"4",reps:"ตาม Phase 3",note:""},
+        {name:"Tempo 3วิลง / 1วิขึ้น",sets:"3",reps:"10",note:"เผาผลาญสูงขึ้น"},
+        {name:"Circuit 5 ท่าสุดท้าย",sets:"2–3",reps:"ไม่พัก",note:"Finisher"},
+      ]},
+    ]
+  },
+];
+
+// ===== STATE =====
+let state = JSON.parse(localStorage.getItem('sculpt_state') || 'null') || {
+  exp: 0, sessions: 0, streak: 0, bestStreak: 0,
+  lastWorkout: null, weekSessions: 0, weekStart: null,
+  checkedEx: {}
+};
+
+let activePhase = 0, activeDay = 0;
+
+function saveState() { localStorage.setItem('sculpt_state', JSON.stringify(state)); }
+
+// ===== RANK =====
+function getRank(exp) {
+  let rank = RANKS[0];
+  for (let r of RANKS) { if (exp >= r.expRequired) rank = r; }
+  return rank;
+}
+function getNextRank(exp) {
+  for (let r of RANKS) { if (exp < r.expRequired) return r; }
+  return null;
+}
+
+// ===== HOME PAGE =====
+function renderHome() {
+  const rank = getRank(state.exp);
+  const next = getNextRank(state.exp);
+  const rankIdx = RANKS.indexOf(rank);
+
+  document.getElementById('rankCard').style.borderColor = rank.color;
+  document.getElementById('rankName').textContent = rank.name;
+  document.getElementById('rankIcon').textContent = rank.icon;
+  document.getElementById('rankSub').textContent = rank.sub;
+
+  if (next) {
+    const pct = ((state.exp - rank.expRequired) / (next.expRequired - rank.expRequired) * 100).toFixed(1);
+    document.getElementById('expCurrent').textContent = state.exp + ' EXP';
+    document.getElementById('expNext').textContent = '→ ' + next.expRequired + ' EXP';
+    document.getElementById('expBar').style.width = pct + '%';
+  } else {
+    document.getElementById('expCurrent').textContent = state.exp + ' EXP';
+    document.getElementById('expNext').textContent = 'MAX RANK! 👑';
+    document.getElementById('expBar').style.width = '100%';
+  }
+
+  document.getElementById('statSessions').textContent = state.sessions;
+  document.getElementById('statExp').textContent = state.exp;
+  document.getElementById('statWeek').textContent = state.weekSessions || 0;
+  document.getElementById('streakVal').textContent = state.streak;
+  document.getElementById('bestStreak').textContent = state.bestStreak;
+
+  // Milestones
+  const ml = document.getElementById('milestoneList');
+  ml.innerHTML = RANKS.map((r, i) => {
+    const done = state.exp >= r.expRequired;
+    const cur = rank === r;
+    return `<div class="milestone ${done?'done':''} ${cur?'current':''}">
+      <div class="m-icon">${r.icon}</div>
+      <div>
+        <div class="m-name">${r.name}</div>
+        <div class="m-exp">${r.expRequired === 0 ? 'เริ่มต้น' : r.expRequired + ' EXP'}</div>
+      </div>
+      ${done ? `<div class="m-badge done">✓ สำเร็จ</div>` : cur ? `<div class="m-badge current">กำลังไป</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ===== WORKOUT PAGE =====
+function renderWorkout() {
+  const ph = PHASES[activePhase];
+  // Phase tabs
+  document.getElementById('phaseTabs').innerHTML = PHASES.map((p,i) =>
+    `<button class="phase-chip ${i===activePhase?'active':''}"
+      style="${i===activePhase?`background:${p.color};border-color:${p.color}`:''}"
+      onclick="selectPhase(${i})">${p.label}</button>`
+  ).join('');
+
+  // Phase info
+  document.getElementById('phaseInfo').style.borderLeftColor = ph.color;
+  document.getElementById('phaseInfo').innerHTML = `
+    <div class="pi-top">
+      <div>
+        <div class="pi-theme" style="color:${ph.color}">${ph.theme}</div>
+        <div style="font-size:11px;color:var(--muted)">${ph.weeks}</div>
+      </div>
+      <div class="pi-badge">
+        <div class="pi-badge-val" style="color:${ph.color}">${ph.rest}</div>
+        <div class="pi-badge-lbl">พักระหว่างเซ็ต</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${ph.days} วัน/อาทิตย์</div>
+      </div>
+    </div>
+    <div class="pi-desc">${ph.desc}</div>
+  `;
+
+  // Day tabs
+  if (ph.schedule.length > 1) {
+    document.getElementById('dayTabs').innerHTML = ph.schedule.map((d,i) =>
+      `<button class="day-chip ${i===activeDay?'active':''}"
+        style="${i===activeDay?`color:${ph.color};border-color:${ph.color}`:''}"
+        onclick="selectDay(${i})">${d.day}</button>`
+    ).join('');
+  } else {
+    document.getElementById('dayTabs').innerHTML = '';
+  }
+
+  // Focus + exercises
+  const dayData = ph.schedule[activeDay];
+  document.getElementById('focusTag').innerHTML = `
+    <div class="focus-tag" style="background:${ph.color}22;color:${ph.color}">🎯 ${dayData.focus}</div>
+  `;
+
+  const key = `${activePhase}-${activeDay}`;
+  const checked = state.checkedEx[key] || [];
+
+  document.getElementById('exList').innerHTML = dayData.exercises.map((ex,i) => {
+    const isDone = checked.includes(i);
+    return `<div class="ex-card ${i%2===0?'accent':''} ${isDone?'done':''}"
+      style="border-left-color:${i%2===0?ph.color:'var(--border)'}"
+      onclick="toggleEx(${i})">
+      <div class="ex-num" style="color:${ph.color}">${i+1}</div>
+      <div class="ex-body">
+        <div class="ex-name">${ex.name}</div>
+        ${ex.note?`<div class="ex-note">💡 ${ex.note}</div>`:''}
+      </div>
+      <div class="ex-stats">
+        <div class="ex-sets-v" style="color:${ph.color}">${ex.sets}</div>
+        <div class="ex-lbl">เซ็ต</div>
+        <div class="ex-reps-v">${ex.reps}</div>
+        <div class="ex-lbl">ครั้ง</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Done button
+  const allDone = checked.length === dayData.exercises.length;
+  const btn = document.getElementById('doneBtn');
+  btn.style.background = allDone ? ph.color : '#1a1a1a';
+  btn.style.color = allDone ? '#000' : '#555';
+  btn.style.border = allDone ? 'none' : '2px solid #2a2a2a';
+}
+
+function selectPhase(i) { activePhase = i; activeDay = 0; renderWorkout(); }
+function selectDay(i) { activeDay = i; renderWorkout(); }
+
+function toggleEx(i) {
+  const key = `${activePhase}-${activeDay}`;
+  if (!state.checkedEx[key]) state.checkedEx[key] = [];
+  const idx = state.checkedEx[key].indexOf(i);
+  if (idx >= 0) state.checkedEx[key].splice(idx, 1);
+  else state.checkedEx[key].push(i);
+  saveState();
+  renderWorkout();
+}
+
+function completeSession() {
+  const key = `${activePhase}-${activeDay}`;
+  const checked = state.checkedEx[key] || [];
+  const total = PHASES[activePhase].schedule[activeDay].exercises.length;
+  const pct = checked.length / total;
+
+  let gained = Math.round(100 * (0.5 + 0.5 * pct));
+  let bonusMsg = '';
+
+  // Streak logic
+  const today = new Date().toDateString();
+  if (state.lastWorkout !== today) {
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    if (state.lastWorkout === yesterday) {
+      state.streak++;
+    } else if (state.lastWorkout !== today) {
+      state.streak = 1;
+    }
+    state.lastWorkout = today;
+    state.sessions++;
+
+    // Week sessions
+    const weekStart = getWeekStart();
+    if (state.weekStart !== weekStart) { state.weekSessions = 0; state.weekStart = weekStart; }
+    state.weekSessions++;
+
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    if (state.streak >= 7) { gained += 150; bonusMsg = '🔥 Streak 7 วัน! +150 BONUS'; }
+    else if (state.streak >= 3) { gained += 50; bonusMsg = '🔥 Streak 3 วัน! +50 BONUS'; }
+  } else {
+    bonusMsg = '(นับ session เดิมวันนี้แล้ว)';
+    gained = 0;
+  }
+
+  const oldRank = getRank(state.exp);
+  state.exp += gained;
+  const newRank = getRank(state.exp);
+  saveState();
+  renderHome();
+
+  // Show popup
+  document.getElementById('popupExp').textContent = '+' + gained + ' EXP';
+  document.getElementById('popupSub').textContent = bonusMsg || (pct === 1 ? 'ติ๊กครบทุกท่า! 🔥' : `ติ๊กแล้ว ${checked.length}/${total} ท่า`);
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('expPopup').classList.add('show');
+
+  // Rank up?
+  if (newRank !== oldRank && gained > 0) {
+    setTimeout(() => {
+      document.getElementById('rankupIcon').textContent = newRank.icon;
+      document.getElementById('rankupName').textContent = newRank.name;
+      document.getElementById('rankupSub').textContent = newRank.sub;
+      document.getElementById('overlay2').style.display = 'block';
+      document.getElementById('rankupPopup').classList.add('show');
+    }, 1200);
+  }
+}
+
+function getWeekStart() {
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate() - d.getDay());
+  return d.toDateString();
+}
+
+function closePopup() {
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('expPopup').classList.remove('show');
+}
+function closeRankup() {
+  document.getElementById('overlay2').style.display = 'none';
+  document.getElementById('rankupPopup').classList.remove('show');
+}
+
+// ===== NAV =====
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'workout') renderWorkout();
+}
+
+// ===== INIT =====
+renderHome();
+renderWorkout();
+</script>
+</body>
+</html>
